@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SFV Mapper</title>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --border: #30363d;
+        --text: #c9d1d9;
+        --text-secondary: #8b949e;
+        --accent: #58a6ff;
+        --accent-hover: #79c0ff;
+        --green: #3fb950;
+        --red: #f85149;
+        --table-hover: #1c2129;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding: 24px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #f0f6fc;
+        margin-bottom: 16px;
+        width: 100%;
+        max-width: 1200px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+      }
+      .upload-zone {
+        width: 100%;
+        max-width: 600px;
+        border: 2px dashed var(--border);
+        border-radius: 16px;
+        padding: 60px 20px;
+        text-align: center;
+        margin-bottom: 32px;
+        transition:
+          border-color 0.2s,
+          background 0.2s;
+        background: var(--surface);
+        cursor: pointer;
+      }
+      .upload-zone.drag-over {
+        border-color: var(--accent);
+        background: #1a2233;
+      }
+      .upload-zone h2 {
+        font-size: 20px;
+        margin-bottom: 8px;
+      }
+      .upload-zone p {
+        color: var(--text-secondary);
+        margin-top: 8px;
+      }
+      .stat-bar {
+        width: 100%;
+        max-width: 1200px;
+        display: flex;
+        gap: 24px;
+        margin-bottom: 20px;
+        padding: 10px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+      .stat-bar span {
+        color: var(--text);
+        font-weight: 600;
+      }
+      .status {
+        width: 100%;
+        max-width: 1200px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        min-height: 22px;
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        word-break: break-word;
+      }
+      .app-content {
+        width: 100%;
+        max-width: 1200px;
+        display: none;
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 16px;
+      }
+      .tab-btn {
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1px solid transparent;
+        border-radius: 8px 8px 0 0;
+        padding: 10px 20px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .tab-btn.active {
+        background: var(--surface);
+        color: var(--accent);
+        border-color: var(--border);
+        border-bottom-color: transparent;
+      }
+      .tab-content {
+        display: none;
+      }
+      .tab-content.active {
+        display: block;
+      }
+      .search-box {
+        margin-bottom: 16px;
+      }
+      .search-box input {
+        width: 100%;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 14px;
+        outline: none;
+      }
+      .search-box input:focus {
+        border-color: var(--accent);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      th {
+        background: var(--surface);
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 13px;
+        text-align: left;
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      td {
+        padding: 10px 16px;
+        font-size: 14px;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+      }
+      tbody tr.main-row:hover {
+        background: var(--table-hover);
+        cursor: pointer;
+      }
+      tbody tr.main-row.expanded {
+        background: #1a2a3a;
+      }
+      tbody tr.detail-row {
+        display: none;
+      }
+      tbody tr.detail-row td {
+        padding: 0 16px 16px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      .detail-content {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--text);
+        max-height: 300px;
+        overflow-y: auto;
+      }
+      .copy-btn {
+        margin-top: 8px;
+        background: var(--green);
+        color: #fff;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .copy-btn:hover {
+        background: #2ea043;
+      }
+      .show-c-btn {
+        margin-top: 8px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .show-c-btn:hover {
+        background: var(--accent-hover);
+      }
+      .c-code {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 14px;
+        font-family: "SF Mono", "Fira Code", monospace;
+        font-size: 13px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: var(--text);
+        max-height: 400px;
+        overflow-y: auto;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>⚡ SFV Mapper: Strings Functions Vtables</h1>
+
+    <div class="upload-zone" id="upload-zone">
+      <h2>📁 Drop your EXE/DLL file here</h2>
+      <p>or click to browse</p>
+      <input
+        type="file"
+        id="file-input"
+        accept=".exe,.dll"
+        style="display: none"
+      />
+    </div>
+
+    <div class="status" id="status">Ready</div>
+
+    <div class="app-content" id="app-content">
+      <div class="stat-bar">
+        <div>Functions: <span id="func-count">0</span></div>
+        <div>Strings: <span id="str-count">0</span></div>
+        <div>Vtables: <span id="vt-count">0</span></div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('functions')">
+          Functions
+        </button>
+        <button class="tab-btn" onclick="switchTab('strings')">Strings</button>
+        <button class="tab-btn" onclick="switchTab('vtables')">Vtables</button>
+      </div>
+
+      <div id="tab-functions" class="tab-content active">
+        <div class="search-box">
+          <input
+            type="text"
+            id="func-search"
+            placeholder="Search by name or address..."
+            oninput="renderFilteredFunctions()"
+          />
+        </div>
+        <table id="func-table">
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th>Name</th>
+              <th>Signature</th>
+              <th>Callers</th>
+              <th>Callees</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="tab-strings" class="tab-content">
+        <div class="search-box">
+          <input
+            type="text"
+            id="str-search"
+            placeholder="Search strings..."
+            oninput="renderFilteredStrings()"
+          />
+        </div>
+        <table id="str-table">
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th>Content</th>
+              <th>Encoding</th>
+              <th>Referenced by</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div id="tab-vtables" class="tab-content">
+        <table id="vtable-table">
+          <thead>
+            <tr>
+              <th>Address</th>
+              <th>Interface</th>
+              <th>Referenced by</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      let allFunctions = [],
+        allStrings = [],
+        allVtables = [];
+      let addressMap = {};
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const uploadZone = document.getElementById("upload-zone");
+      const fileInput = document.getElementById("file-input");
+      uploadZone.addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (e) => {
+        if (e.target.files.length) handleFile(e.target.files[0]);
+      });
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("drag-over");
+      });
+      uploadZone.addEventListener("dragleave", () =>
+        uploadZone.classList.remove("drag-over"),
+      );
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("drag-over");
+        if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+      });
+
+      let evtSource = null;
+      function connectProgress() {
+        evtSource = new EventSource("/api/progress");
+        evtSource.onmessage = function (event) {
+          if (event.data && event.data !== "heartbeat") {
+            document.getElementById("status").textContent = event.data;
+          }
+        };
+        evtSource.onerror = function () {
+          document.getElementById("status").textContent =
+            "Progress stream disconnected.";
+        };
+      }
+      connectProgress();
+
+      async function handleFile(file) {
+        if (!file) return;
+        const ext = file.name.split(".").pop().toLowerCase();
+        if (ext !== "exe" && ext !== "dll") {
+          alert("Please upload an .exe or .dll file.");
+          return;
+        }
+        document.getElementById("status").textContent = "Uploading...";
+        const formData = new FormData();
+        formData.append("file", file);
+        try {
+          const res = await fetch("/api/upload", {
+            method: "POST",
+            body: formData,
+          });
+          const msg = await res.json();
+          if (msg.success) {
+            await refreshAll();
+            // Load address map for resolved display (NEW)
+            fetch("/api/addressmap")
+              .then((r) => r.json())
+              .then((data) => {
+                addressMap = data;
+              })
+              .catch(() => {
+                addressMap = {};
+              });
+            updateStats();
+            uploadZone.style.display = "none";
+            document.getElementById("app-content").style.display = "block";
+          } else {
+            document.getElementById("status").textContent =
+              "Error: " + msg.error;
+          }
+        } catch (e) {
+          document.getElementById("status").textContent = "Upload failed.";
+        }
+      }
+
+      function updateStats() {
+        document.getElementById("func-count").textContent = allFunctions.length;
+        document.getElementById("str-count").textContent = allStrings.length;
+        document.getElementById("vt-count").textContent = allVtables.length;
+      }
+
+      async function refreshAll() {
+        const [funcs, strs, vtabs] = await Promise.all([
+          fetch("/api/functions").then((r) => r.json()),
+          fetch("/api/strings").then((r) => r.json()),
+          fetch("/api/vtables").then((r) => r.json()),
+        ]);
+        allFunctions = funcs || [];
+        allStrings = strs || [];
+        allVtables = vtabs || [];
+        renderFunctions(allFunctions);
+        renderStrings(allStrings);
+        renderVtables(allVtables);
+        updateStats();
+      }
+
+      // ---------- Accordion detail functions ----------
+      function closeAllDetails(tableBody) {
+        tableBody
+          .querySelectorAll("tr.detail-row")
+          .forEach((row) => (row.style.display = "none"));
+        tableBody
+          .querySelectorAll("tr.main-row")
+          .forEach((row) => row.classList.remove("expanded"));
+      }
+
+      function toggleDetail(e, row, detailRow) {
+        const tableBody = row.closest("tbody");
+        const isOpen = row.classList.contains("expanded");
+        closeAllDetails(tableBody);
+        if (!isOpen) {
+          row.classList.add("expanded");
+          detailRow.style.display = "table-row";
+          e.stopPropagation();
+        }
+      }
+
+      function createDetailRow(text, colSpan, extraHtml = "") {
+        const tr = document.createElement("tr");
+        tr.className = "detail-row";
+        const td = document.createElement("td");
+        td.colSpan = colSpan;
+        const content = document.createElement("div");
+        content.className = "detail-content";
+        content.textContent = text;
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "copy-btn";
+        copyBtn.textContent = "📋 Copy for AI";
+        copyBtn.onclick = (e) => {
+          e.stopPropagation();
+          navigator.clipboard.writeText(text).then(() => alert("Copied!"));
+        };
+        td.appendChild(content);
+        td.appendChild(copyBtn);
+        if (extraHtml) {
+          const extraDiv = document.createElement("div");
+          extraDiv.innerHTML = extraHtml;
+          td.appendChild(extraDiv);
+        }
+        tr.appendChild(td);
+        return tr;
+      }
+
+      // ---- Address resolver helper (NEW) ----
+      function resolveAddr(addr) {
+        if (!addr) return "N/A";
+        const name = addressMap[addr];
+        return name ? `${name} (${addr})` : addr;
+      }
+
+      function buildFunctionDetail(f) {
+        const annotations =
+          f.annotations && f.annotations.length
+            ? f.annotations.join(", ")
+            : "none";
+        return `Function: ${f.name} (${f.addr})
+Signature: ${f.signature || "N/A"}
+Size: ${f.size} bytes | Thunk: ${f.isThunk} | External: ${f.isExternal}
+Annotations: ${annotations}
+Callers: ${(f.callers || []).map((a) => resolveAddr(a)).join(", ") || "none"}
+Callees: ${(f.callees || []).map((a) => resolveAddr(a)).join(", ") || "none"}
+Referenced Strings: ${(f.referencedStrings || []).map((a) => resolveAddr(a)).join(", ") || "none"}
+Referenced Vtables: ${(f.referencedVtables || []).map((a) => resolveAddr(a)).join(", ") || "none"}
+Global Reads: ${(f.globalAccesses?.reads || []).join(", ") || "none"}
+Global Writes: ${(f.globalAccesses?.writes || []).join(", ") || "none"}`;
+      }
+
+      function buildStringDetail(s) {
+        return `String: "${s.content}" at ${s.addr}
+Encoding: ${s.encoding} | Length: ${s.length}
+Referenced by functions: ${(s.referencingFunctions || []).map((a) => resolveAddr(a)).join(", ") || "none"}`;
+      }
+
+      function buildVtableDetail(v) {
+        return `Vtable: ${v.name} (${v.addr})
+Method count: ${v.methodCount || "N/A"}
+Referenced by functions: ${(v.referencingFunctions || []).map((a) => resolveAddr(a)).join(", ") || "none"}`;
+      }
+
+      //function getDecompileButtonHTML(addr) {
+      //return `<button class="show-c-btn" data-addr="${addr}" onclick="toggleDecompile(this)">Show C</button>
+      //<pre class="c-code" id="c-${addr}" style="display:none;"></pre>`;
+      //}
+
+      // ----- Rendering -----
+      function renderFunctions(funcs) {
+        const tbody = document.querySelector("#func-table tbody");
+        tbody.innerHTML = "";
+        if (!funcs.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="5">No functions loaded.</td></tr>';
+          return;
+        }
+        funcs.forEach((f) => {
+          const mainRow = document.createElement("tr");
+          mainRow.className = "main-row";
+          mainRow.innerHTML = `<td>${f.addr}</td><td>${f.name}</td><td>${(f.signature || "").slice(0, 60)}</td><td>${(f.callers || []).length}</td><td>${(f.callees || []).length}</td>`;
+          const detailRow = createDetailRow(buildFunctionDetail(f), 5);
+          mainRow.onclick = (e) => toggleDetail(e, mainRow, detailRow);
+          tbody.appendChild(mainRow);
+          tbody.appendChild(detailRow);
+        });
+      }
+
+      function renderFilteredFunctions() {
+        const q = document.getElementById("func-search").value.toLowerCase();
+        const filtered = allFunctions.filter(
+          (f) =>
+            (f.name || "").toLowerCase().includes(q) ||
+            (f.addr || "").toLowerCase().includes(q),
+        );
+        renderFunctions(filtered);
+      }
+
+      function renderStrings(strs) {
+        const tbody = document.querySelector("#str-table tbody");
+        tbody.innerHTML = "";
+        if (!strs.length) {
+          tbody.innerHTML = '<tr><td colspan="4">No strings found.</td></tr>';
+          return;
+        }
+        strs.forEach((s) => {
+          const mainRow = document.createElement("tr");
+          mainRow.className = "main-row";
+          mainRow.innerHTML = `<td>${s.addr}</td><td>${s.content}</td><td>${s.encoding}</td><td>${(s.referencingFunctions || []).length}</td>`;
+          const detailRow = createDetailRow(buildStringDetail(s), 4);
+          mainRow.onclick = (e) => toggleDetail(e, mainRow, detailRow);
+          tbody.appendChild(mainRow);
+          tbody.appendChild(detailRow);
+        });
+      }
+
+      function renderFilteredStrings() {
+        const q = document.getElementById("str-search").value.toLowerCase();
+        const filtered = allStrings.filter((s) =>
+          (s.content || "").toLowerCase().includes(q),
+        );
+        renderStrings(filtered);
+      }
+
+      function renderVtables(vtabs) {
+        const tbody = document.querySelector("#vtable-table tbody");
+        tbody.innerHTML = "";
+        if (!vtabs.length) {
+          tbody.innerHTML = '<tr><td colspan="3">No vtables loaded.</td></tr>';
+          return;
+        }
+        vtabs.forEach((v) => {
+          const mainRow = document.createElement("tr");
+          mainRow.className = "main-row";
+          mainRow.innerHTML = `<td>${v.addr}</td><td>${v.name}</td><td>${(v.referencingFunctions || []).length}</td>`;
+          const detailRow = createDetailRow(buildVtableDetail(v), 3);
+          mainRow.onclick = (e) => toggleDetail(e, mainRow, detailRow);
+          tbody.appendChild(mainRow);
+          tbody.appendChild(detailRow);
+        });
+      }
+
+      function switchTab(tab) {
+        document.querySelectorAll(".tab-btn").forEach((btn, idx) => {
+          btn.classList.toggle(
+            "active",
+            (idx === 0 && tab === "functions") ||
+              (idx === 1 && tab === "strings") ||
+              (idx === 2 && tab === "vtables"),
+          );
+        });
+        document
+          .querySelectorAll(".tab-content")
+          .forEach((c) => c.classList.remove("active"));
+        document.getElementById("tab-" + tab).classList.add("active");
+        document
+          .querySelectorAll("tr.detail-row")
+          .forEach((r) => (r.style.display = "none"));
+        document
+          .querySelectorAll("tr.main-row")
+          .forEach((r) => r.classList.remove("expanded"));
+      }
+    </script>
+  </body>
+</html>

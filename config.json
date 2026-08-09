@@ -1,0 +1,7 @@
+{
+  "ghidra_headless": "C:\\Users\\orens\\Documents\\XRow\\Hamsterball Gold\\Ghidra\\support\\analyzeHeadless.bat",
+  "ghidra_projects": "C:\\Users\\orens\\Documents\\XRow\\Hamsterball Gold\\Ghidra\\projects",
+  "temp_folder": "temp",
+  "cache_folder": "cache",
+  "vtables_json": "brain\\vtables.json"
+}
