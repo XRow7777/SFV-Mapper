@@ -24,10 +24,10 @@ A fully offline, deterministic reverse-engineering workbench that automatically 
 7. **Frontend** → fetches `/api/functions`, `/api/strings`, `/api/vtables` and builds interactive tables with search, inline details, and “Copy for AI” buttons.
 
 ## 🤝 Companion Tool
-Pair SFV Mapper with the **Lightweight RE Tool** – a command‑driven query engine that runs on the same Ghidra‑exported data and gives you 33+ commands (`whatswriting`, `trace`, `autoname_deep`, `func` for decompiled C, etc.).
+Pair SFV Mapper with my **Lightweight RE Tool**: a command‑driven query engine that runs on the same Ghidra‑exported data and gives you 33+ commands (`whatswriting`, `trace`, `autoname_deep`, `func` for decompiled C, etc.). Good for deeper analyses.
 
 ## 🚀 Quick Start
 1. Edit `config.json` with your Ghidra paths.
-2. Double‑click `start.bat` (or run `python app.py`).
-3. Drag an EXE/DLL onto the upload zone.
-4. Wait for analysis (first time) – then explore the tabs.
+2. Double‑click `start.bat`.
+3. Upload an EXE/DLL file.
+4. Wait for analysis, for first uploads, then explore the tabs.
